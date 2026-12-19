@@ -28,7 +28,7 @@ class AVLNode:
 
     def is_real_node(self) -> bool:
         """Return True for a real node and False for the virtual node."""
-        pass
+        return self.height!=-1
 
 
 class TreeList:
@@ -43,12 +43,25 @@ class TreeList:
         """Initialize an empty tree with one shared virtual node."""
         # is_lazy is True for a lazy tree and False for an eager (not lazy) tree.
         self.is_lazy = is_lazy
-        self.root = None
+        self.virtual = AVLNode(None)
+        self.root = self.virtual
+        self.min_node = None
+        self.max_node = None
+        self.count = 0
         
 
+    def _new_leaf(self, s):
+        """Create and return a new leaf with value s"""
+        leaf = AVLNode(s)
+        leaf.height=0
+        leaf.size=1
+        leaf.right = self.virtual
+        leaf.left = self.virtual
+        return leaf
+    
     def length(self) -> int:
         """Return the number of items."""
-        pass
+        return self.count
 
     def retrieve(self, i: int) -> tuple[AVLNode | None, int]:
         """Return (node, search_time), searching from the root.
@@ -90,19 +103,19 @@ class TreeList:
 
     def first(self) -> AVLNode | None:
         """Return the first node, or None if empty."""
-        pass
+        return self.min_node
 
     def last(self) -> AVLNode | None:
         """Return the last node, or None if empty."""
-        pass
+        return self.max_node
 
     def get_root(self) -> AVLNode | None:
         """return the root of the tree"""
-        pass
+        return self.root
 
     def get_height(self) -> int:
         """Return the tree height, or -1 if empty."""
-        pass
+        return self.root.height
 
     def search(self, val: str) -> int:
         """Return the first index containing val, or -1 if absent."""

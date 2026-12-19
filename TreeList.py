@@ -229,7 +229,56 @@ class TreeList:
 
     def delete(self, x: AVLNode):
         """Delete the given node by reference."""
-        pass
+        if x.left.is_real_node() and x.right.is_real_node(): # two sons
+            y = x.right
+            while y.left.is_real_node():
+                y = y.left
+
+            if y is x.right: # successor is x's right son
+                parent = y
+            else: # successor is deeper
+                parent = y.parent
+                self._replace_child(y, y.right)
+                y.right = x.right
+                y.right.parent = y
+
+            y.left = x.left
+            y.left.parent = y
+            self._replace_child(x, y)
+
+        else: # at most one son
+            if(not x.left.is_real_node()):
+                child = x.right
+            else:
+                child = x.left
+            parent = x.parent
+            self._replace_child(x,child)
+
+        while parent!=None:
+            self._update(parent)
+            parent, _ = self._rebalance(parent)
+            parent = parent.parent
+
+        if(self.min_node == x): # updating min node if applicable
+            if not x.right.is_real_node():
+                self.min_node = x.parent
+            else:
+                y = x.right
+                while y.left.is_real_node():
+                    y = y.left
+                self.min_node = y
+
+        if(self.max_node == x): # updating max node if applicable
+            if not x.left.is_real_node():
+              self.max_node = x.parent
+            else:
+                y = x.left
+                while y.right.is_real_node():
+                    y = y.right
+                self.max_node = y
+            
+        self.count-=1
+            
 
     def list_to_array(self) -> list[str]:
         """Return values in index order."""

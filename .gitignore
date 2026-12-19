@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Editor
+.vscode/
+.idea/
+
+# Submission files: contain ID numbers, keep them out of git
+info.txt
+TreeList_*.zip
+TreeList_*.pdf
+
+# Office temp files
+~$*

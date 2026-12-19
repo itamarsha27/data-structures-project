@@ -24,7 +24,6 @@ class AVLNode:
         self.parent = None
         self.height = -1
         self.size = 0
-        # TODO Set the links, height, and size for your real and virtual nodes.
 
     def is_real_node(self) -> bool:
         """Return True for a real node and False for the virtual node."""
@@ -49,8 +48,11 @@ class TreeList:
         self.max_node = None
         self.count = 0
         
+# -------------------------------------------------------------------------------------------- #
+# Start of helper functions #
+# -------------------------------------------------------------------------------------------- #
 
-    def _new_leaf(self, s): # used in __
+    def _new_leaf(self, s): # used in insert\
         """Create and return a new leaf with value s"""
         leaf = AVLNode(s)
         leaf.height=0
@@ -128,6 +130,9 @@ class TreeList:
             result.append(node.value)
             self._in_order(node.right, result)
 
+# -------------------------------------------------------------------------------------------- #
+# End of helper functions #
+# -------------------------------------------------------------------------------------------- #
 
     def length(self) -> int:
         """Return the number of items."""
@@ -165,6 +170,7 @@ class TreeList:
             if(curr_node.parent==None):
                 break
             curr_node = curr_node.parent
+            self._update(curr_node) # updating in the case that the tree is lazy, until we reach the root of the subtree
             search_time+=1
         new_tree = TreeList(self.is_lazy) # creating a new tree from that subtree
         new_tree.root = curr_node 
@@ -183,6 +189,7 @@ class TreeList:
         parent = None
         side = None
         orig_index = i
+        start = self.root # saving the original start point
 
         while (curr_node.is_real_node()): # go down to the empty spot where the leaf belongs
             parent = curr_node
@@ -211,8 +218,11 @@ class TreeList:
             self.max_node = node_to_insert
 
         rotations = upwards_traversals = size_updates = 0
+        reached_spine = False # checker if we got to the left spine
         balanced = False
         while(parent!=None): # go up to the root, fixing height, size and balance
+            if(parent == start): # if we reached the start, we are in the left spine
+                reached_spine = True
             old_height = parent.height
             self._update(parent)
             if balanced:
@@ -226,6 +236,8 @@ class TreeList:
             else:
                 size_updates+=1
                 balanced = True
+            if(self.is_lazy and balanced and reached_spine): # lazy tree: if we are in the left spine and balanced, stop the loop
+                break
             parent = parent.parent
 
         self.count+=1
@@ -245,6 +257,7 @@ class TreeList:
             if(curr_node.parent==None):
                 break
             curr_node = curr_node.parent
+            self._update(curr_node) # updating in the case that the tree is lazy, until we reach the root of the subtree
             search_time+=1
         old_root = self.root # saving the old root in a temp variable
         self.root = curr_node # moving that subtree to be the main tree
@@ -253,7 +266,6 @@ class TreeList:
         if(old_root.parent!=None):
             self.root = old_root.parent
         return final_node, search_time + search_time_from_regular_insert - 1, rotations,upwards_traversals,size_updates
-
 
     def delete(self, x: AVLNode):
         """Delete the given node by reference."""
@@ -307,7 +319,6 @@ class TreeList:
             
         self.count-=1
             
-
     def list_to_array(self) -> list[str]:
         """Return values in index order."""
         result = []

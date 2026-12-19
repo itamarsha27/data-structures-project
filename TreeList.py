@@ -50,7 +50,7 @@ class TreeList:
         self.count = 0
         
 
-    def _new_leaf(self, s):
+    def _new_leaf(self, s): # used in __
         """Create and return a new leaf with value s"""
         leaf = AVLNode(s)
         leaf.height=0
@@ -58,6 +58,12 @@ class TreeList:
         leaf.right = self.virtual
         leaf.left = self.virtual
         return leaf
+
+    def _update(self, node): # used in insert for updating height and size
+        """Updates size and height for a single node according to its sons"""
+        node.height = max(node.left.height,node.right.height) + 1
+        node.size = 1 + node.left.size + node.right.size
+
     
     def length(self) -> int:
         """Return the number of items."""
@@ -69,7 +75,18 @@ class TreeList:
         For an invalid index, return None as the node and count the path
         through the virtual gap. An empty tree has search_time 1.
         """
-        pass
+        curr_node = self.root
+        search_time = 1
+        while(curr_node.is_real_node()):
+            if(i<curr_node.left.size):
+                curr_node = curr_node.left
+            elif(i>curr_node.left.size):
+                i-=(curr_node.left.size + 1)
+                curr_node = curr_node.right
+            else:
+                return (curr_node,search_time)
+            search_time+=1
+        return (None, search_time)
 
     def finger_retrieve(self, i: int) -> tuple[AVLNode | None, int]:
         """Return (node, search_time) for index i, starting at the first node.
@@ -84,8 +101,47 @@ class TreeList:
         Return (node, search_time, rotations, upwards_traversals, size_updates).
         The node in the result is the newly inserted node.
         """
-        pass
+        node_to_insert = self._new_leaf(s)
+        search_time = 1
+        curr_node = self.root
+        parent = None
+        side = None
+        orig_index = i
+        
+        while (curr_node.is_real_node()): # go down to the empty spot where the leaf belongs
+            parent = curr_node
+            if(i<=curr_node.left.size):
+                side = "left"
+                curr_node = curr_node.left
+            else:
+                side = "right"
+                i-= (curr_node.left.size+1)
+                curr_node = curr_node.right
+            search_time+=1
 
+        if parent is None: # checking where we need to insert the node, and inserting it
+            self.root = node_to_insert
+            node_to_insert.parent = parent
+        elif side=="left":
+            parent.left = node_to_insert
+            node_to_insert.parent = parent
+        else:
+            parent.right = node_to_insert
+            node_to_insert.parent = parent  
+
+        if(orig_index == 0): # update min_node and max_node accordingly to what was inserted
+            self.min_node = node_to_insert
+        if(orig_index == self.count):
+            self.max_node = node_to_insert
+
+        while(parent!=None): # go up to the root, fixing height and size
+            self._update(parent)
+            parent = parent.parent
+
+        self.count+=1
+            
+        return (node_to_insert, search_time, 0, 0, 0)
+    
     def finger_insert(self, i: int, s: str) -> tuple[AVLNode, int, int, int, int]:
         """Insert value s at index i, starting the search at the first node.
 

@@ -26,8 +26,7 @@ def build_three(is_lazy):
 class Stage1Test(unittest.TestCase):
     def for_both_modes(self):
         for is_lazy in (False, True):
-            with self.subTest(is_lazy=is_lazy):
-                yield is_lazy
+            yield is_lazy
 
     def test_empty_tree(self):
         for is_lazy in self.for_both_modes():

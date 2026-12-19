@@ -159,16 +159,16 @@ class TreeList:
         """
         curr_node = self.min_node
         search_time = 1
-        if(curr_node==None):
-            return (None, search_time)
-        while curr_node.size <= i:
+        if(curr_node==None): # if the tree is empty
+            return self.retrieve(i)
+        while curr_node.size <= i: # finding minimal subtree that has the lowest i nodes
             if(curr_node.parent==None):
                 break
             curr_node = curr_node.parent
             search_time+=1
-        new_tree = TreeList(self.is_lazy)
-        new_tree.root = curr_node
-        final_node, search_time_from_regular_retrieve = new_tree.retrieve(i)
+        new_tree = TreeList(self.is_lazy) # creating a new tree from that subtree
+        new_tree.root = curr_node 
+        final_node, search_time_from_regular_retrieve = new_tree.retrieve(i) # regular retrieve on that subtree
         return final_node, search_time + search_time_from_regular_retrieve - 1
 
     def insert(self, i: int, s: str) -> tuple[AVLNode, int, int, int, int]:
@@ -237,7 +237,23 @@ class TreeList:
 
         Return the same five items as insert.
         """
-        pass
+        curr_node = self.min_node
+        search_time = 1
+        if(curr_node==None): # if the tree is empty
+            return self.insert(i,s)
+        while curr_node.size < i: # finding minimal subtree that has the lowest i nodes
+            if(curr_node.parent==None):
+                break
+            curr_node = curr_node.parent
+            search_time+=1
+        old_root = self.root # saving the old root in a temp variable
+        self.root = curr_node # moving that subtree to be the main tree
+        final_node, search_time_from_regular_insert, rotations, upwards_traversals, size_updates = self.insert(i,s) # regular insert on that subtree
+        self.root = old_root # returning the old root, and checking possible rotation on the root
+        if(old_root.parent!=None):
+            self.root = old_root.parent
+        return final_node, search_time + search_time_from_regular_insert - 1, rotations,upwards_traversals,size_updates
+
 
     def delete(self, x: AVLNode):
         """Delete the given node by reference."""

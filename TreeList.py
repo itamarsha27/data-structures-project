@@ -157,7 +157,19 @@ class TreeList:
 
         Use the same conventions as retrieve for missing indices and empty trees.
         """
-        pass
+        curr_node = self.min_node
+        search_time = 1
+        if(curr_node==None):
+            return (None, search_time)
+        while curr_node.size <= i:
+            if(curr_node.parent==None):
+                break
+            curr_node = curr_node.parent
+            search_time+=1
+        new_tree = TreeList(self.is_lazy)
+        new_tree.root = curr_node
+        final_node, search_time_from_regular_retrieve = new_tree.retrieve(i)
+        return final_node, search_time + search_time_from_regular_retrieve - 1
 
     def insert(self, i: int, s: str) -> tuple[AVLNode, int, int, int, int]:
         """Insert value s at index i, starting the search at the root.

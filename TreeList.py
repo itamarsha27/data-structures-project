@@ -64,6 +64,64 @@ class TreeList:
         node.height = max(node.left.height,node.right.height) + 1
         node.size = 1 + node.left.size + node.right.size
 
+    def _replace_child(self, old, new): # used in rotations
+        """Put new in old's place under old's parent (or as the root)"""
+        parent = old.parent
+        if parent is None:
+            self.root = new
+        elif parent.left is old:
+            parent.left = new
+        else:
+            parent.right = new
+        if new.is_real_node(): # never write to the virtual node
+            new.parent = parent
+
+    def _rotate_right(self, node): # node's left child goes up, node goes down to the right
+        """Rotate right around node and return the new subtree root"""
+        child = node.left
+        middle = child.right # the only subtree that changes its parent
+        self._replace_child(node, child)
+        node.left = middle
+        if middle.is_real_node():
+            middle.parent = node
+        child.right = node
+        node.parent = child
+        self._update(node) # lower node first
+        self._update(child)
+        return child
+
+    def _rotate_left(self, node): # mirror image of _rotate_right
+        """Rotate left around node and return the new subtree root"""
+        child = node.right
+        middle = child.left
+        self._replace_child(node, child)
+        node.right = middle
+        if middle.is_real_node():
+            middle.parent = node
+        child.left = node
+        node.parent = child
+        self._update(node)
+        self._update(child)
+        return child
+
+    def _balance_factor(self, node): # return BF of node.
+        return node.left.height - node.right.height
+
+    def _rebalance(self, node): # used in insert and delete, after node was updated
+        """Fix node if its BF is 2 or -2; return (new subtree root, number of rotations)"""
+        bf = self._balance_factor(node)
+        if bf == 2: # left side is too high
+            if self._balance_factor(node.left) == -1: # zigzag: straighten it first
+                self._rotate_left(node.left)
+                return self._rotate_right(node), 2
+            return self._rotate_right(node), 1
+        if bf == -2: # right side is too high
+            if self._balance_factor(node.right) == 1: # zigzag: straighten it first
+                self._rotate_right(node.right)
+                return self._rotate_left(node), 2
+            return self._rotate_left(node), 1
+        return node, 0 # already balanced
+
     def _in_order(self, node, result): # runs a in-order traversal on the node's subtree
         if(node.is_real_node()):
             self._in_order(node.left, result)
@@ -140,13 +198,27 @@ class TreeList:
         if(orig_index == self.count):
             self.max_node = node_to_insert
 
-        while(parent!=None): # go up to the root, fixing height and size
+        rotations = upwards_traversals = size_updates = 0
+        balanced = False
+        while(parent!=None): # go up to the root, fixing height, size and balance
+            old_height = parent.height
             self._update(parent)
+            if balanced:
+                size_updates+=1
+            elif abs(self._balance_factor(parent)) == 2:
+                parent, count = self._rebalance(parent)
+                rotations += count
+                balanced = True
+            elif parent.height != old_height:
+                upwards_traversals += 1
+            else:
+                size_updates+=1
+                balanced = True
             parent = parent.parent
 
         self.count+=1
             
-        return (node_to_insert, search_time, 0, 0, 0)
+        return (node_to_insert, search_time, rotations, upwards_traversals, size_updates)
     
     def finger_insert(self, i: int, s: str) -> tuple[AVLNode, int, int, int, int]:
         """Insert value s at index i, starting the search at the first node.

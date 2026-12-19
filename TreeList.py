@@ -64,7 +64,13 @@ class TreeList:
         node.height = max(node.left.height,node.right.height) + 1
         node.size = 1 + node.left.size + node.right.size
 
-    
+    def _in_order(self, node, result): # runs a in-order traversal on the node's subtree
+        if(node.is_real_node()):
+            self._in_order(node.left, result)
+            result.append(node.value)
+            self._in_order(node.right, result)
+
+
     def length(self) -> int:
         """Return the number of items."""
         return self.count
@@ -107,7 +113,7 @@ class TreeList:
         parent = None
         side = None
         orig_index = i
-        
+
         while (curr_node.is_real_node()): # go down to the empty spot where the leaf belongs
             parent = curr_node
             if(i<=curr_node.left.size):
@@ -155,7 +161,9 @@ class TreeList:
 
     def list_to_array(self) -> list[str]:
         """Return values in index order."""
-        pass
+        result = []
+        self._in_order(self.root, result)
+        return result
 
     def first(self) -> AVLNode | None:
         """Return the first node, or None if empty."""
@@ -175,4 +183,8 @@ class TreeList:
 
     def search(self, val: str) -> int:
         """Return the first index containing val, or -1 if absent."""
-        pass
+        values_list = self.list_to_array()
+        for i in range(len(values_list)):
+            if values_list[i] == val:
+                return i
+        return -1

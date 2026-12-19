@@ -1,4 +1,4 @@
-"""Stage 2 tests: retrieve and insert. Balance is not checked here.
+"""Stage 2 tests: retrieve, insert, list_to_array, search. Balance is not checked here.
 
 Run from the project root: python -m unittest discover tests
 """
@@ -167,6 +167,53 @@ class InsertTest(unittest.TestCase):
                     self.check_fields(tree)
                     self.check_heights_and_sizes(tree)
                     self.assertIs(tree.retrieve(i)[0], node)
+
+
+class ListToArrayTest(unittest.TestCase):
+    def test_hand_built_trees(self):
+        for n in range(33):
+            values = [str(k) for k in range(n)]
+            tree, _, _ = build_tree(values)
+            with self.subTest(n=n):
+                self.assertEqual(tree.list_to_array(), values)
+
+    def test_each_call_returns_a_new_list(self):
+        tree, _, _ = build_tree(["A", "B", "C"])
+        tree.list_to_array().append("X")
+        self.assertEqual(tree.list_to_array(), ["A", "B", "C"])
+
+    def test_after_random_insertions(self):
+        rng = random.Random(0)
+        tree, values = TreeList(False), []
+        for step in range(200):
+            i = rng.randint(0, len(values))
+            values.insert(i, str(step))
+            tree.insert(i, str(step))
+            self.assertEqual(tree.list_to_array(), values)
+
+
+class SearchTest(unittest.TestCase):
+    def test_empty_tree(self):
+        self.assertEqual(TreeList(False).search("A"), -1)
+
+    def test_every_position(self):
+        for n in range(1, 33):
+            values = [str(k) for k in range(n)]
+            tree, _, _ = build_tree(values)
+            for i in range(n):
+                with self.subTest(n=n, i=i):
+                    self.assertEqual(tree.search(values[i]), i)
+            self.assertEqual(tree.search("absent"), -1)
+
+    def test_duplicates_return_the_first_index(self):
+        rng = random.Random(0)
+        for n in range(1, 33):
+            values = [rng.choice("ABCD") for _ in range(n)]
+            tree, _, _ = build_tree(values)
+            for value in "ABCDE":
+                expected = values.index(value) if value in values else -1
+                with self.subTest(values=values, value=value):
+                    self.assertEqual(tree.search(value), expected)
 
 
 if __name__ == "__main__":
